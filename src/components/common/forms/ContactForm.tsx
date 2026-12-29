@@ -91,8 +91,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
     heading = "How can we help you ?",
     subtext = (
         <>
-            Please submit your request below. If calling, dial 888-544-3844 for North America, or +31
-            33 460 63 00 for Europe.
+            Please submit your request below.
         </>
     ),
     onSubmit,
