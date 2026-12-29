@@ -68,6 +68,7 @@ export default async function CarrierPage({ params }: PageProps<"/usdot/[dot]/[s
         compliance: page.compliance,
         associations: page.associations,
         equipment: page.equipment,
+        risk: page.risk,
     };
 
     return (

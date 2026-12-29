@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "@/carrier-profile/shims/router";
 import WhyThisScore from "./WhyThisScore";
@@ -35,10 +35,15 @@ function scoreFlags(trustScore) {
  * Review badge and flag chips for a carrier's DT score, so a flagged 83 never
  * reads the same as a clean one. Renders nothing for a clean score.
  */
+const noSubscribe = () => () => {};
+
 export function DtScoreFlags({ carrier }) {
   const { needsReview, flags } = scoreFlags(carrier?.computed?.carrier_trust_score);
+  // Public page: the API sends how many flags there are, not what they say.
+  const lockedFlags = flags.length === 0 ? Number(carrier?.computed?.carrier_trust_score?.flag_count) || 0 : 0;
+  const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
 
-  if (!needsReview && flags.length === 0) return null;
+  if (!needsReview && flags.length === 0 && lockedFlags === 0) return null;
 
   return (
     <div className="mt-[6px] flex max-w-[260px] flex-wrap items-center gap-[4px]">
@@ -51,6 +56,16 @@ export function DtScoreFlags({ carrier }) {
           Needs review
         </span>
       )}
+      {inBrowser && Array.from({ length: lockedFlags }, (_, i) => (
+        <span
+          key={`locked-${i}`}
+          aria-hidden="true"
+          data-nosnippet=""
+          className="pointer-events-none select-none rounded-full border border-[#e4e7ec] bg-white px-[8px] py-[2px] text-[10px] font-[700] text-[#475467] blur-[3px]"
+        >
+          {["Sample flag", "Members only"][i % 2]}
+        </span>
+      ))}
       {flags.map((flag) => (
         <span
           key={flag}
