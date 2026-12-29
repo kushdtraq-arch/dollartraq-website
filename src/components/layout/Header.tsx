@@ -372,7 +372,10 @@ const Header: React.FC<HeaderProps> = ({ active_page }) => {
             return pathname === prefix || pathname?.startsWith(`${prefix}/`);
         })?.page;
 
-    const isSolid = isScrolled || mobileMenuOpen;
+    // Carrier pages (/usdot) open on a light background, where the
+    // transparent white header would not show.
+    const onLightPage = pathname === "/usdot" || pathname?.startsWith("/usdot/") || pathname?.startsWith("/mc/");
+    const isSolid = isScrolled || mobileMenuOpen || onLightPage;
 
     useEffect(() => {
         if (!headerRef.current) return;
