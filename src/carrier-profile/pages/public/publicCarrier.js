@@ -89,6 +89,49 @@ export function fakeVinRows(counts) {
   return rows;
 }
 
+const SAMPLE_STRENGTHS = [
+  "Sample reliability check passed", "Sample registration check passed", "Sample filing check passed",
+  "Sample safety check passed", "Sample contact check passed", "Sample history check passed",
+];
+const SAMPLE_WEAKNESSES = [
+  "Sample risk check flagged", "Sample authority check flagged", "Sample insurance check flagged",
+  "Sample inspection check flagged",
+];
+
+/**
+ * Rows for the locked Risk Factors card: as many as the carrier really has
+ * (the API sends the counts), none of them its real factors.
+ */
+function fakeRisk(counts) {
+  if (!counts) return FAKE_RISK;
+  const rows = (n, labels, extra) =>
+    Array.from({ length: Math.min(40, n || 0) }, (_, i) => ({ key: `sample_${i}`, label: labels[i % labels.length], category: "Sample", ...extra }));
+  return {
+    strengths: rows(counts.strengths, SAMPLE_STRENGTHS, {}),
+    weaknesses: rows(counts.weaknesses, SAMPLE_WEAKNESSES, { severity: "warning" }),
+  };
+}
+
+/** A made-up FMCSA change log for the locked Contact History tab. */
+function fakeContactHistory() {
+  const groups = ["address", "phone", "email", "name", "contact", "address"];
+  const entries = groups.map((group, i) => ({
+    group,
+    field: { address: "Physical Address", phone: "Telephone", email: "Email Address", name: "Legal Name", contact: "Company Rep" }[group],
+    old_value: "Sample previous value",
+    new_value: "Sample new value",
+    changed_at: `2025-0${(i % 9) + 1}-1${i}`,
+    changed_at_iso: `2025-0${(i % 9) + 1}-1${i}`,
+    changed_by: "FMCSA",
+    category: "Sample",
+  }));
+  const summary = {};
+  for (const e of entries) {
+    summary[e.group] = { count: (summary[e.group]?.count || 0) + 1, last_changed_at: e.changed_at_iso };
+  }
+  return { entries, summary, contact_changes: entries.length, last_changed_at: entries[0].changed_at_iso };
+}
+
 const FAKE_RISK = {
   strengths: [
     { key: "authority_age", label: "Operating authority held for several years", category: "Authority" },
@@ -122,7 +165,8 @@ export function makePublicResolver(boot) {
     if (bare === "/carrier-compliance/check") return Promise.resolve({ success: true, data: boot.compliance || null });
     if (bare === "/carrier-connect") return Promise.resolve({ success: true, data: { requests: [] } });
     if (bare === "/blocked") return Promise.resolve({ success: true, data: [] });
-    if (bare === `/carriers/${dot}/risk`) return Promise.resolve({ success: true, data: FAKE_RISK });
+    if (bare === `/carriers/${dot}/risk`) return Promise.resolve({ success: true, data: fakeRisk(boot.risk) });
+    if (bare === `/carriers/${dot}/contact-history`) return Promise.resolve({ success: true, data: fakeContactHistory() });
     if (bare === `/carriers/${dot}/associations`) {
       const rows = fakeAssociationRows(boot.associations);
       return Promise.resolve({ success: true, count: rows.length, data: rows });

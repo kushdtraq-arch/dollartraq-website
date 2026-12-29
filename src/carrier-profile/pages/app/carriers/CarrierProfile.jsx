@@ -50,8 +50,8 @@ const cert2Active = "/carrier-profile/certifications/cert2-active.png";
 
 
 import { apiFetch } from "../../../lib/api";
-import LockedArea, { LockedPlaceholder } from "../../../profileComponents/LockedArea";
-import { FAKE_FLEET, FAKE_INSURANCE } from "../../public/publicCarrier";
+import LockedArea from "../../../profileComponents/LockedArea";
+import { FAKE_FLEET, FAKE_INSURANCE, fakeWhyCarrier } from "../../public/publicCarrier";
 
 
 import {
@@ -1003,18 +1003,12 @@ function AuthorityTypeBadge({ commonStat, contractStat, brokerStat }) {
               },
             ]}
             actions={isPublic ? [
-              {
-                label: "Sign up free",
-                icon: <Bolt className="!text-[18px]" />,
-                variant: "primary",
-                onClick: () => navigate("/signup"),
-              },
-              {
-                label: "Sign in",
-                icon: <CheckCircleOutlined className="!text-[18px]" />,
-                variant: "secondary",
-                onClick: () => navigate("/"),
-              },
+              // The broker app's own buttons; without an account each one
+              // leads to sign-up.
+              { label: "Monitoring", icon: <Add />, variant: "secondary", onClick: () => navigate("/signup") },
+              { label: "Block", icon: <BlockOutlined className="!text-[18px]" />, variant: "danger", onClick: () => navigate("/signup") },
+              { label: "Report ", icon: <ReportProblemOutlined className="!text-[18px]" />, variant: "danger", onClick: () => navigate("/signup") },
+              { label: "Connect", icon: <Bolt className="!text-[18px]" />, variant: "primary", onClick: () => navigate("/signup") },
             ] : [
               !isShortlisted
                 ? {
@@ -1359,7 +1353,7 @@ function AuthorityTypeBadge({ commonStat, contractStat, brokerStat }) {
                     >
                       {isPublic ? (
                         <LockedArea message="Every change to this carrier's addresses, phones, email and names is for DollarTraq members.">
-                          <LockedPlaceholder rows={5} />
+                          <ContactHistoryView data={carrier} />
                         </LockedArea>
                       ) : (
                         <ContactHistoryView data={carrier} />
@@ -1371,7 +1365,7 @@ function AuthorityTypeBadge({ commonStat, contractStat, brokerStat }) {
                     <div data-section="WHY THIS SCORE" className="mx-auto max-w-[900px]">
                       {isPublic ? (
                         <LockedArea message="The DT Score and every check behind it are for DollarTraq members." cta="Get the DT Score">
-                          <LockedPlaceholder rows={6} />
+                          <WhyThisScore carrier={fakeWhyCarrier(carrier?.computed?.carrier_trust_score?.overall_score)} onSeeHowItWorks={() => {}} />
                         </LockedArea>
                       ) : (
                         <WhyThisScore carrier={carrier} />
@@ -1437,7 +1431,7 @@ function AuthorityTypeBadge({ commonStat, contractStat, brokerStat }) {
               >
                 {isPublic ? (
                   <LockedArea message="Incident reports brokers have filed about this carrier are for DollarTraq members.">
-                    <LockedPlaceholder rows={3} />
+                    <IncidentReports rowId={row_id} reloadKey={reportsReloadKey} />
                   </LockedArea>
                 ) : (
                   <IncidentReports rowId={row_id} reloadKey={reportsReloadKey} />

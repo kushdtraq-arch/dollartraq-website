@@ -40,6 +40,13 @@
         font-size-adjust: none;
     }
 }
+/* The carrier name is the page's h1 here but a plain div in the broker app:
+   it keeps the app's text font, not the heading font. */
+.carrier-profile-root h1.carrier-name {
+    font-family: var(--font-body);
+    font-size-adjust: 0.546;
+}
+
 /* Titles and big numbers keep their own sizes (the body scaling is for DM Sans). */
 .carrier-profile-root .font-display {
     font-family: var(--font-display) !important;

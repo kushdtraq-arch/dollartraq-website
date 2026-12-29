@@ -40,7 +40,7 @@ function CarrierProfileSection(props) {
                              DBA: {renderValue(props.subtitle)}
                         </div>
 
-                       <h1 className='m-0 text-[28px] leading-[1.1] font-[800] tracking-[-0.03em] text-white sm:text-[34px] lg:text-[38px] xl:text-[42px] break-words whitespace-normal'>
+                       <h1 className='carrier-name m-0 text-[28px] leading-[1.1] font-[800] tracking-[-0.03em] text-white sm:text-[34px] lg:text-[38px] xl:text-[42px] break-words whitespace-normal'>
                             {renderValue(props.title)}
                         </h1>
 

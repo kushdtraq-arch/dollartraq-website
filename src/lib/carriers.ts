@@ -79,6 +79,8 @@ export interface CarrierPage {
     compliance: Record<string, unknown> | null;
     associations: Record<string, unknown> | null;
     equipment: Record<string, unknown> | null;
+    /** How many reliability / risk factors the carrier has (no labels). */
+    risk?: { strengths: number; weaknesses: number } | null;
 }
 
 export const isDot = (value: string) => /^\d{1,8}$/.test(value);
