@@ -72,6 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         "/demo",
         "/contact",
         "/blogs",
+        "/usdot",
         "/privacy-policy",
         "/terms-of-service",
         "/privacy-request",

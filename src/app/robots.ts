@@ -31,6 +31,10 @@ export default function robots(): MetadataRoute.Robots {
       // --- Everyone else ---
       { userAgent: '*', allow: '/' },
     ],
-    sitemap: 'https://www.dollartraq.com/sitemap.xml',
+    sitemap: [
+      'https://www.dollartraq.com/sitemap.xml',
+      // Public carrier pages (/usdot/...), as a sitemap index.
+      'https://www.dollartraq.com/sitemaps/carriers.xml',
+    ],
   }
 }
