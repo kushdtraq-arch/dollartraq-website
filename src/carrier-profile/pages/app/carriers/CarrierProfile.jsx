@@ -65,6 +65,9 @@ import {
   InfoOutlined,
   Timeline,
   Assessment,
+  ArticleOutlined,
+  HelpOutlined as HelpOutline,
+  PlaceOutlined,
 } from "@mui/icons-material";
 
 import StarRoundedIcon from "@mui/icons-material/StarRounded";
@@ -76,7 +79,7 @@ import StarRoundedIcon from "@mui/icons-material/StarRounded";
 | API call is answered by the public resolver, the account actions become
 | sign-up, and the sections only an account sees are locked.
 */
-function CarrierProfile({ publicData = null } = {}) {
+function CarrierProfile({ publicData = null, publicSections = null } = {}) {
   const params = useParams();
   const isPublic = !!publicData;
   const row_id = isPublic ? String(publicData.dot) : params.row_id;
@@ -166,6 +169,10 @@ function CarrierProfile({ publicData = null } = {}) {
     "LOAD HISTORY": useRef(null),
     "INCIDENT REPORTS": useRef(null),
     "COMPANY SNAPSHOT": useRef(null),
+    // Public page only: the carrier's record as plain text (see CarrierFacts).
+    ABOUT: useRef(null),
+    QUESTIONS: useRef(null),
+    "NEARBY CARRIERS": useRef(null),
   };
 
   useEffect(
@@ -906,6 +913,13 @@ function AuthorityTypeBadge({ commonStat, contractStat, brokerStat }) {
       label: "COMPANY SNAPSHOT",
       icon: <Groups />,
     },
+    ...(publicSections
+      ? [
+          publicSections.about && { id: "about", label: "ABOUT", icon: <ArticleOutlined /> },
+          publicSections.faq && { id: "faq", label: "QUESTIONS", icon: <HelpOutline /> },
+          publicSections.nearby && { id: "nearby", label: "NEARBY CARRIERS", icon: <PlaceOutlined /> },
+        ].filter(Boolean)
+      : []),
   ];
 
   const filteredSidebarOptions = allSidebarOptions.filter(function (opt) {
@@ -1444,6 +1458,17 @@ function AuthorityTypeBadge({ commonStat, contractStat, brokerStat }) {
               >
                 <CompanySnapshot data={isPublic ? { ...carrier, ...FAKE_INSURANCE } : carrier} locked={isPublic} />
               </section>
+
+              {/* Public page: rendered on the server, so it is in the HTML. */}
+              {publicSections?.about && (
+                <section ref={sectionRefs.ABOUT} data-section="ABOUT">{publicSections.about}</section>
+              )}
+              {publicSections?.faq && (
+                <section ref={sectionRefs.QUESTIONS} data-section="QUESTIONS">{publicSections.faq}</section>
+              )}
+              {publicSections?.nearby && (
+                <section ref={sectionRefs["NEARBY CARRIERS"]} data-section="NEARBY CARRIERS">{publicSections.nearby}</section>
+              )}
             </main>
           </div>
         </div>

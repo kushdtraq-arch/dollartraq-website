@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import PublicCarrierProfile from "@/carrier-profile/PublicCarrierProfile";
 import { carrierPath, getCarrier } from "@/lib/carriers";
 
-import CarrierFacts from "./CarrierFacts";
+import { AboutSection, FaqSection, NearbySection } from "./CarrierFacts";
 
 /*
 | A carrier's public page on www.dollartraq.com: the broker app's profile in
@@ -77,9 +77,16 @@ export default async function CarrierPage({ params }: PageProps<"/usdot/[dot]/[s
                 <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />
             ))}
 
-            <PublicCarrierProfile key={summary.dot} boot={boot} />
+            <PublicCarrierProfile
+                key={summary.dot}
+                boot={boot}
+                sections={{
+                    about: <AboutSection page={page} />,
+                    faq: page.seo.faq.length > 0 ? <FaqSection page={page} /> : null,
+                    nearby: page.nearby.length > 0 ? <NearbySection page={page} /> : null,
+                }}
+            />
 
-            <CarrierFacts page={page} />
         </div>
     );
 }

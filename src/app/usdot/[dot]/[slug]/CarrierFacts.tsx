@@ -1,13 +1,18 @@
 import Link from "next/link";
+import ArticleOutlined from "@mui/icons-material/ArticleOutlined";
+import FactCheckOutlined from "@mui/icons-material/FactCheckOutlined";
+import HelpOutline from "@mui/icons-material/HelpOutlined";
+import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 
 import type { CarrierPage } from "@/lib/carriers";
 import { carrierPath } from "@/lib/carriers";
 
 /*
-| The carrier's public record as plain text under the profile: one sentence
-| that answers "who is this carrier", the key facts, the FAQ and nearby
-| carriers. All of it is in the server's HTML, which is what search engines
-| and AI assistants (which do not run JavaScript) read and quote.
+| The carrier's public record as plain text, as the last sections of the
+| profile: one sentence that answers "who is this carrier", the key facts, the
+| FAQ and nearby carriers. Drawn in the broker app's section style (see
+| CompanySnapShot). Server components, so all of it is in the HTML, which is
+| what search engines and AI assistants (which do not run JavaScript) read.
 */
 
 const number = (n: number | null | undefined) => (n === null || n === undefined ? null : n.toLocaleString("en-US"));
@@ -22,17 +27,41 @@ const usDate = (iso: string | null | undefined) => {
 
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? null : `${v}%`);
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
+/** A profile section: green dot, title, note; the same markup as the app's. */
+function Section({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {
     return (
-        <section className="rounded-[16px] border border-[#d9e1ee] bg-white px-[18px] py-[22px] shadow-[0_2px_8px_rgba(16,24,40,0.05)] sm:px-[24px] sm:py-[26px] xl:px-[30px]">
-            <h2 className="m-0 mb-[18px] text-[16px] font-[700] text-[#1f2937] sm:text-[17px] xl:text-[18px]">{title}</h2>
+        <div className="space-y-[20px] rounded-[16px] bg-[#fbfbfc] p-[14px] sm:p-[24px] lg:space-y-[24px]">
+            <div>
+                <div className="mt-2 flex items-center gap-2">
+                    <div className="h-[6px] w-[6px] shrink-0 rounded-full bg-[#22c55e]" />
+                    <h2 className="text-[13px] font-[800] uppercase tracking-[0.8px] text-[#111827]">{title}</h2>
+                </div>
+                <p className="mt-[8px] max-w-[920px] text-[9px] leading-[15px] text-[#7c8aa0]">{note}</p>
+            </div>
             {children}
-        </section>
+        </div>
     );
 }
 
-export default function CarrierFacts({ page }: { page: CarrierPage }) {
-    const { summary: c, seo, nearby } = page;
+/** A white card inside a section, with an icon header (as Authority Status). */
+function Panel({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+    return (
+        <div className="overflow-hidden rounded-[12px] border border-[#e2e8f0] bg-white">
+            <div className="flex items-center gap-[10px] border-b border-[#f1f5f9] px-[14px] py-[16px] sm:px-[24px] sm:py-[18px]">
+                <div className="flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-[6px] border border-[#e2e8f0] bg-[#eff6ff] text-[#2563eb]">
+                    {icon}
+                </div>
+                <h3 className="text-[12px] font-[800] uppercase tracking-wider text-[#1e293b]">{title}</h3>
+            </div>
+            <div className="p-[14px] sm:p-[24px]">{children}</div>
+        </div>
+    );
+}
+
+const iconSx = { fontSize: 16 };
+
+export function AboutSection({ page }: { page: CarrierPage }) {
+    const { summary: c, seo } = page;
 
     const place = [c.city, c.state].filter(Boolean).join(", ");
     const authorities = Object.entries(c.authority || {})
@@ -63,60 +92,76 @@ export default function CarrierFacts({ page }: { page: CarrierPage }) {
     ];
 
     return (
-        <div className="mx-auto max-w-[1600px] space-y-[24px] px-[14px] pb-[40px] sm:px-[20px] xl:px-[32px]">
-            <Card title={`About ${c.name}`}>
-                <p className="m-0 max-w-[880px] text-[14px] leading-[1.65] text-[#374151]">{seo.description}</p>
+        <Section
+            title={`About ${c.name}`}
+            note={`Source: FMCSA census, licensing and safety (SMS) data${c.updated ? `, last updated ${usDate(c.updated)}` : ""}.`}
+        >
+            <Panel icon={<ArticleOutlined sx={iconSx} />} title="Carrier overview">
+                <p className="m-0 max-w-[880px] text-[12px] leading-[20px] text-[#475569]">{seo.description}</p>
+            </Panel>
 
-                <dl className="m-0 mt-[22px] grid grid-cols-1 gap-x-[30px] gap-y-[16px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <Panel icon={<FactCheckOutlined sx={iconSx} />} title="Key facts">
+                <dl className="m-0 grid grid-cols-2 gap-[12px] sm:gap-[16px] lg:grid-cols-4">
                     {facts
                         .filter(([, value]) => value)
                         .map(([label, value]) => (
-                            <div key={label} className="border-b border-[#f1f5f9] pb-[10px]">
-                                <dt className="text-[12px] font-[600] text-[#64748b]">{label}</dt>
-                                <dd className="m-0 mt-[4px] text-[14px] font-[600] text-[#111827]">{value}</dd>
+                            <div key={label} className="rounded-[10px] bg-[#eff6ff] p-[14px] sm:p-[16px]">
+                                <dt className="text-[9px] font-[700] uppercase tracking-wider text-[#94a3b8]">{label}</dt>
+                                <dd className="m-0 mt-[12px] break-words text-[14px] font-[800] text-[#2563eb]">{value}</dd>
                             </div>
                         ))}
                 </dl>
+            </Panel>
+        </Section>
+    );
+}
 
-                <p className="m-0 mt-[18px] text-[12px] text-[#64748b]">
-                    Source: FMCSA census, licensing and safety (SMS) data
-                    {c.updated ? <>, last updated {usDate(c.updated)}</> : null}.
-                </p>
-            </Card>
+export function FaqSection({ page }: { page: CarrierPage }) {
+    const { summary: c, seo } = page;
 
-            {seo.faq.length > 0 && (
-                <Card title={`Questions about ${c.name}`}>
-                    <div className="divide-y divide-[#f1f5f9]">
-                        {seo.faq.map((item) => (
-                            <div key={item.q} className="py-[14px] first:pt-0 last:pb-0">
-                                <h3 className="m-0 text-[14px] font-[700] text-[#111827]">{item.q}</h3>
-                                <p className="m-0 mt-[6px] text-[14px] leading-[1.6] text-[#374151]">{item.a}</p>
-                            </div>
-                        ))}
-                    </div>
-                </Card>
-            )}
+    return (
+        <Section title={`Questions about ${c.name}`} note="Answers from the carrier's FMCSA record.">
+            <Panel icon={<HelpOutline sx={iconSx} />} title="Frequently asked">
+                <div className="divide-y divide-[#f1f5f9]">
+                    {seo.faq.map((item) => (
+                        <div key={item.q} className="py-[14px] first:pt-0 last:pb-0">
+                            <h3 className="m-0 text-[12px] font-[800] text-[#0f172a]">{item.q}</h3>
+                            <p className="m-0 mt-[6px] text-[12px] leading-[20px] text-[#475569]">{item.a}</p>
+                        </div>
+                    ))}
+                </div>
+            </Panel>
+        </Section>
+    );
+}
 
-            {nearby.length > 0 && (
-                <Card title={place ? `Other carriers in ${place}` : "Other carriers nearby"}>
-                    <ul className="m-0 grid list-none grid-cols-1 gap-[10px] p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                        {nearby.map((n) => (
-                            <li key={n.dot}>
-                                <Link
-                                    href={carrierPath(n.dot, n.slug)}
-                                    className="block rounded-[12px] border border-[#e5eaf2] px-[14px] py-[12px] no-underline transition-colors hover:border-[#005EA4] hover:bg-[#f5f9fd]"
-                                >
-                                    <span className="block text-[13px] font-[700] text-[#111827]">{n.name}</span>
-                                    <span className="mt-[2px] block text-[12px] text-[#64748b]">
-                                        USDOT {n.dot}
-                                        {n.power_units ? `, ${number(n.power_units)} power units` : ""}
-                                    </span>
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                </Card>
-            )}
-        </div>
+export function NearbySection({ page }: { page: CarrierPage }) {
+    const { summary: c, nearby } = page;
+    const place = [c.city, c.state].filter(Boolean).join(", ");
+
+    return (
+        <Section
+            title={place ? `Other carriers in ${place}` : "Other carriers nearby"}
+            note="Active carriers registered in the same city, largest fleets first."
+        >
+            <Panel icon={<PlaceOutlined sx={iconSx} />} title="Nearby carriers">
+                <ul className="m-0 grid list-none grid-cols-1 gap-[10px] p-0 sm:grid-cols-2 lg:grid-cols-3">
+                    {nearby.map((n) => (
+                        <li key={n.dot}>
+                            <Link
+                                href={carrierPath(n.dot, n.slug)}
+                                className="block h-full rounded-[10px] border border-[#f1f5f9] bg-[#f8fafc] p-[14px] no-underline transition-colors hover:border-[#bfdbfe] hover:bg-[#eff6ff]"
+                            >
+                                <span className="block text-[12px] font-[800] text-[#0f172a]">{n.name}</span>
+                                <span className="mt-[4px] block text-[11px] font-[600] text-[#64748b]">
+                                    USDOT {n.dot}
+                                    {n.power_units ? `, ${number(n.power_units)} power units` : ""}
+                                </span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            </Panel>
+        </Section>
     );
 }
