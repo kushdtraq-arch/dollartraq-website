@@ -85,12 +85,16 @@ export interface CarrierPage {
 
 export const isDot = (value: string) => /^\d{1,8}$/.test(value);
 
+const DATA_VERSION = 2;
+
 async function get<T>(path: string): Promise<T | null> {
     if (!KEY) {
         throw new Error("PUBLIC_CARRIER_API_KEY is not set");
     }
 
-    const res = await fetch(`${API}${path}`, {
+    // Vercel keeps fetched data across deploys; bump this when the API's
+    // payload changes so pages stop drawing from the old shape.
+    const res = await fetch(`${API}${path}${path.includes("?") ? "&" : "?"}v=${DATA_VERSION}`, {
         headers: { Accept: "application/json", "X-Public-Carrier-Key": KEY },
         next: { revalidate: CARRIER_REVALIDATE, tags: ["carriers"] },
     });
