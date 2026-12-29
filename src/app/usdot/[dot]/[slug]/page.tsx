@@ -4,7 +4,6 @@ import { notFound, permanentRedirect } from "next/navigation";
 import PublicCarrierProfile from "@/carrier-profile/PublicCarrierProfile";
 import { carrierPath, getCarrier } from "@/lib/carriers";
 
-import CarrierFacts from "./CarrierFacts";
 
 /*
 | A carrier's public page on www.dollartraq.com: the broker app's profile in
@@ -73,13 +72,13 @@ export default async function CarrierPage({ params }: PageProps<"/usdot/[dot]/[s
 
     return (
         <div className="bg-[#F6F7F0]">
-            {page.seo.json_ld.map((data, i) => (
+            {/* No FAQPage: Google only accepts FAQ markup for questions shown on the page. */}
+            {page.seo.json_ld.filter((data) => (data as { "@type"?: string })?.["@type"] !== "FAQPage").map((data, i) => (
                 <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />
             ))}
 
             <PublicCarrierProfile key={summary.dot} boot={boot} />
 
-            <CarrierFacts page={page} />
         </div>
     );
 }
