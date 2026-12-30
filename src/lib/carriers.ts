@@ -85,7 +85,7 @@ export interface CarrierPage {
 
 export const isDot = (value: string) => /^\d{1,8}$/.test(value);
 
-const DATA_VERSION = 2;
+const DATA_VERSION = 3;
 
 async function get<T>(path: string): Promise<T | null> {
     if (!KEY) {
