@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/usdot/[dot]/[slug
             description: seo.description,
             url: path,
         },
-        twitter: { card: "summary", title: seo.title, description: seo.description },
+        twitter: { card: "summary_large_image", title: seo.title, description: seo.description },
     };
 }
 
